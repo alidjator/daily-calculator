@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rencana Pola — Keramik Biasa (Persegi)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0a1930;
+    --panel:#0f2444;
+    --panel-2:#122a4f;
+    --line-strong:#6fd6e8;
+    --line-mute:#22406b;
+    --amber:#f2a65a;
+    --text:#eaf2f8;
+    --text-mute:#8098b8;
+    --mono:'IBM Plex Mono', monospace;
+    --sans:'IBM Plex Sans', sans-serif;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:var(--sans);}
+  .wrap{max-width:1180px;margin:0 auto;padding:22px 16px 60px;}
+
+  header{border-bottom:1px solid var(--line-mute);padding-bottom:16px;margin-bottom:18px;}
+  .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.14em;color:var(--line-strong);text-transform:uppercase;}
+  h1{font-family:var(--sans);font-weight:700;font-size:clamp(20px,4vw,28px);margin:6px 0 4px;letter-spacing:-0.01em;}
+  .subtitle{font-family:var(--mono);font-size:12.5px;color:var(--text-mute);}
+
+  .main{display:grid;grid-template-columns:1fr;gap:16px;}
+  @media(min-width:860px){
+    .main{grid-template-columns:minmax(0,1fr) 300px;align-items:start;}
+  }
+
+  .plan-card{background:var(--panel);border:1px solid var(--line-mute);border-radius:10px;padding:14px;}
+  .plan-card canvas{display:block;width:100%;height:auto;border-radius:4px;background:#081527;}
+
+  .controls{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;}
+  .field{display:flex;flex-direction:column;gap:4px;}
+  .field label{font-family:var(--mono);font-size:10.5px;color:var(--text-mute);text-transform:uppercase;letter-spacing:.08em;}
+  .field input{
+    font-family:var(--mono);font-size:13px;background:var(--panel-2);color:var(--text);
+    border:1px solid var(--line-mute);border-radius:6px;padding:6px 8px;width:88px;
+  }
+  .toggle-row{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;}
+  button.orient{
+    font-family:var(--mono);font-size:12px;background:var(--panel-2);color:var(--line-strong);
+    border:1px solid var(--line-strong);border-radius:6px;padding:7px 12px;cursor:pointer;
+  }
+  button.orient:hover{background:#173a5f;}
+
+  .legend{display:flex;gap:16px;margin-top:12px;font-family:var(--mono);font-size:11.5px;color:var(--text-mute);flex-wrap:wrap;}
+  .legend span{display:inline-flex;align-items:center;gap:6px;}
+  .swatch{width:12px;height:12px;border-radius:2px;display:inline-block;}
+
+  aside{background:var(--panel);border:1px solid var(--line-mute);border-radius:10px;padding:16px;}
+  aside h2{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--line-strong);margin:0 0 12px;}
+  .stat-group{margin-bottom:16px;}
+  .stat-row{display:flex;justify-content:space-between;align-items:baseline;padding:5px 0;border-bottom:1px dashed var(--line-mute);}
+  .stat-row .k{font-size:12.5px;color:var(--text-mute);}
+  .stat-row .v{font-family:var(--mono);font-size:13.5px;color:var(--text);font-weight:500;}
+  .stat-row .v.hot{color:var(--amber);}
+  .stat-row .v.cool{color:var(--line-strong);}
+
+  .note{font-size:12px;line-height:1.55;color:var(--text-mute);margin-top:4px;}
+  .note b{color:var(--text);}
+
+  footer.tips{margin-top:16px;background:var(--panel);border:1px solid var(--line-mute);border-radius:10px;padding:16px 18px;}
+  footer.tips h2{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--line-strong);margin:0 0 10px;}
+  footer.tips ol{margin:0;padding-left:18px;color:var(--text-mute);font-size:13px;line-height:1.7;}
+  footer.tips li b{color:var(--text);}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="eyebrow">Rencana Pemasangan Lantai</div>
+    <h1>Pola Keramik Biasa — Ruangan 4 × 4 m</h1>
+    <div class="subtitle">Keramik persegi / persegi panjang · skala digambar sesuai ukuran asli</div>
+  </header>
+
+  <div class="main">
+    <div class="plan-card">
+      <canvas id="plan" width="900" height="900"></canvas>
+
+      <div class="controls">
+        <div class="toggle-row">
+          <button class="orient" id="patternBtn">⟲ Pola: Grid Lurus</button>
+          <button class="orient" id="rerollBtn">🎲 Acak ulang tekstur</button>
+        </div>
+        <div class="field">
+          <label>Panjang keramik (cm)</label>
+          <input type="number" id="tileW" value="60" min="10" max="120" step="1">
+        </div>
+        <div class="field">
+          <label>Lebar keramik (cm)</label>
+          <input type="number" id="tileH" value="60" min="10" max="120" step="1">
+        </div>
+        <div class="field">
+          <label>Nat / grout (mm)</label>
+          <input type="number" id="natWidth" value="3" min="0" max="10" step="0.5">
+        </div>
+        <div class="field">
+          <label>Ukuran ruangan (m)</label>
+          <input type="number" id="roomSize" value="4" min="1" max="12" step="0.1">
+        </div>
+        <div class="field">
+          <label>Intensitas acak (%)</label>
+          <input type="number" id="jitterAmt" value="12" min="0" max="30" step="1">
+        </div>
+      </div>
+
+      <div class="legend">
+        <span><span class="swatch" style="background:linear-gradient(135deg,#dcdcdc,#333333);border:1px solid #55708f;"></span>Gradasi abu → hitam (kiri atas → kanan bawah)</span>
+        <span><span class="swatch" style="background:#333;border:1.6px solid var(--amber);"></span>Keping dipotong (tepi)</span>
+      </div>
+    </div>
+
+    <aside>
+      <h2>Ringkasan Perhitungan</h2>
+      <div class="stat-group">
+        <div class="stat-row"><span class="k">Ukuran keramik</span><span class="v" id="tileSizeTxt">–</span></div>
+        <div class="stat-row"><span class="k">Luas per keping</span><span class="v" id="tileArea">–</span></div>
+        <div class="stat-row"><span class="k">Jarak antar keping (nat)</span><span class="v" id="natTxt">–</span></div>
+      </div>
+      <div class="stat-group">
+        <div class="stat-row"><span class="k">Keping utuh</span><span class="v cool" id="wholeCount">–</span></div>
+        <div class="stat-row"><span class="k">Keping perlu dipotong</span><span class="v hot" id="cutCount">–</span></div>
+        <div class="stat-row"><span class="k">Total keping di lantai</span><span class="v" id="totalCount">–</span></div>
+      </div>
+      <div class="stat-group">
+        <div class="stat-row"><span class="k">Luas ruangan</span><span class="v" id="roomArea">–</span></div>
+        <div class="stat-row"><span class="k">Disarankan beli (+10% waste)</span><span class="v hot" id="buyEstimate">–</span></div>
+      </div>
+      <div class="note">Keramik persegi jauh lebih hemat potongan dibanding hexagon, jadi cadangan cukup <b>±10%</b> (vs 15% untuk hexagon). Bulatkan ke jumlah dus sesuai spesifikasi toko (biasanya dalam m²/dus).</div>
+    </aside>
+  </div>
+
+  <footer class="tips">
+    <h2>Catatan Pemasangan</h2>
+    <ol>
+      <li><b>Titik mulai:</b> tarik garis tengah ruangan dan mulai pasang dari tengah ke arah tepi, bukan dari sudut — supaya potongan di kedua sisi ruangan simetris seperti terlihat pada gambar.</li>
+      <li><b>Pola pemasangan:</b> "Grid Lurus" cocok untuk keramik persegi standar (mis. 60×60, 50×50). "Bata (Offset 50%)" cocok untuk keramik persegi panjang / plank (mis. 30×60, 20×40) agar tampilan lebih dinamis dan menyamarkan variasi warna antar keping.</li>
+      <li><b>Nat (grout):</b> keramik lantai biasa umumnya pakai nat 2–3 mm; granit/keramik ukuran besar kadang 1,5 mm agar sambungan terlihat rapi.</li>
+      <li><b>Potongan tepi:</b> garis oranye menandai keping yang harus dipotong menyesuaikan dinding — sisihkan sisa potongan besar untuk dipakai lagi di sisi lain agar mengurangi limbah.</li>
+      <li><b>Arah gradasi warna:</b> abu terang dominan di ≈3/4 area kiri‑atas, lalu merambat ke hitam pada ¼ area menuju sudut kanan‑bawah, dengan sedikit variasi acak antar keping. Gunakan tombol acak ulang / intensitas acak untuk menyesuaikan tampilan.</li>
+    </ol>
+  </footer>
+
+</div>
+
+<script>
+const canvas = document.getElementById('plan');
+const ctx = canvas.getContext('2d');
+
+let patternMode = 'grid'; // 'grid' atau 'brick'
+let colorSeed = Math.random()*1000;
+
+const tileWInput = document.getElementById('tileW');
+const tileHInput = document.getElementById('tileH');
+const natWidthInput = document.getElementById('natWidth');
+const roomSizeInput = document.getElementById('roomSize');
+const jitterInput = document.getElementById('jitterAmt');
+const patternBtn = document.getElementById('patternBtn');
+const rerollBtn = document.getElementById('rerollBtn');
+
+function fmt(n, d=1){
+  return n.toLocaleString('id-ID', {minimumFractionDigits:d, maximumFractionDigits:d});
+}
+function clamp01(v){ return Math.max(0, Math.min(1, v)); }
+
+function hashRand(x, y, seed){
+  let n = Math.sin(x*127.1 + y*311.7 + seed*74.7) * 43758.5453;
+  return n - Math.floor(n);
+}
+
+function baseLightness(t){
+  const grayL = 74, midL = 46, blackL = 8;
+  if(t <= 0.75){
+    return grayL + (midL - grayL) * (t/0.75);
+  }
+  return midL + (blackL - midL) * ((t-0.75)/0.25);
+}
+
+function computeAndDraw(){
+  const tileW = parseFloat(tileWInput.value) || 60;
+  const tileH = parseFloat(tileHInput.value) || 60;
+  const natMM = parseFloat(natWidthInput.value) || 0;
+  const roomM = parseFloat(roomSizeInput.value) || 4;
+  const jitterAmt = parseFloat(jitterInput.value) || 0;
+  const nat = natMM / 10;
+  const ROOM = roomM * 100;
+
+  const Weff = tileW + nat;
+  const Heff = tileH + nat;
+
+  const nFullCols = Math.max(1, Math.floor(ROOM / Weff));
+  const leftoverX = ROOM - nFullCols * Weff;
+  const startX = -leftoverX / 2;
+
+  const nFullRows = Math.max(1, Math.floor(ROOM / Heff));
+  const leftoverY = ROOM - nFullRows * Heff;
+  const startY = -leftoverY / 2;
+
+  const marginCols = 2, marginRows = 2;
+  const numCols = nFullCols + marginCols*2 + 3;
+  const numRows = nFullRows + marginRows*2 + 3;
+
+  const tiles = [];
+  for(let r = -marginRows; r < numRows; r++){
+    const y = startY + r*Heff;
+    if(y > ROOM + 1 || y + tileH < -1) continue;
+    const rowOffset = (patternMode === 'brick' && Math.abs(r % 2) === 1) ? Weff/2 : 0;
+    for(let c = -marginCols; c < numCols; c++){
+      const x = startX + c*Weff + rowOffset;
+      if(x > ROOM + 1 || x + tileW < -1) continue;
+      const whole = (x >= -0.01 && x+tileW <= ROOM+0.01 && y >= -0.01 && y+tileH <= ROOM+0.01);
+      tiles.push({x, y, whole, row:r, col:c});
+    }
+  }
+
+  const wholeCount = tiles.filter(t=>t.whole).length;
+  const cutCount = tiles.length - wholeCount;
+
+  // ---- draw ----
+  const dpr = window.devicePixelRatio || 1;
+  const cssSize = canvas.clientWidth || 900;
+  canvas.width = cssSize * dpr;
+  canvas.height = cssSize * dpr;
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+
+  const PAD = 46;
+  const drawArea = cssSize - PAD*2;
+  const scale = drawArea / ROOM;
+
+  ctx.clearRect(0,0,cssSize,cssSize);
+  ctx.fillStyle = '#081527';
+  ctx.fillRect(0,0,cssSize,cssSize);
+
+  ctx.save();
+  ctx.translate(PAD, PAD);
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(0,0, ROOM*scale, ROOM*scale);
+  ctx.clip();
+
+  tiles.forEach(t=>{
+    const px = t.x*scale, py = t.y*scale;
+    const pw = tileW*scale, ph = tileH*scale;
+
+    const cx = clamp01((t.x + tileW/2) / ROOM);
+    const cy = clamp01((t.y + tileH/2) / ROOM);
+    const tt = (cx + cy) / 2;
+
+    let L = baseLightness(tt);
+    const jitter = (hashRand(t.row, t.col, colorSeed) - 0.5) * 2 * jitterAmt;
+    L = Math.min(86, Math.max(3, L + jitter));
+
+    const grad = ctx.createLinearGradient(px, py, px+pw, py+ph);
+    grad.addColorStop(0, `hsl(0,0%,${Math.min(90,L+6)}%)`);
+    grad.addColorStop(1, `hsl(0,0%,${Math.max(2,L-6)}%)`);
+
+    ctx.fillStyle = grad;
+    ctx.strokeStyle = t.whole ? 'rgba(4,9,18,0.55)' : '#f2a65a';
+    ctx.lineWidth = t.whole ? 1 : 1.6;
+    ctx.fillRect(px, py, pw, ph);
+    ctx.strokeRect(px, py, pw, ph);
+  });
+
+  ctx.restore();
+
+  ctx.strokeStyle = '#eaf2f8';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(0,0, ROOM*scale, ROOM*scale);
+
+  ctx.strokeStyle = '#8098b8';
+  ctx.fillStyle = '#8098b8';
+  ctx.font = '11px "IBM Plex Mono", monospace';
+  ctx.lineWidth = 1;
+
+  const dimY = -18;
+  ctx.beginPath();
+  ctx.moveTo(0, dimY); ctx.lineTo(ROOM*scale, dimY);
+  ctx.moveTo(0, dimY-4); ctx.lineTo(0, dimY+4);
+  ctx.moveTo(ROOM*scale, dimY-4); ctx.lineTo(ROOM*scale, dimY+4);
+  ctx.stroke();
+  ctx.textAlign = 'center';
+  ctx.fillText(fmt(roomM,1)+' m', ROOM*scale/2, dimY-6);
+
+  const dimX = -18;
+  ctx.beginPath();
+  ctx.moveTo(dimX, 0); ctx.lineTo(dimX, ROOM*scale);
+  ctx.moveTo(dimX-4, 0); ctx.lineTo(dimX+4, 0);
+  ctx.moveTo(dimX-4, ROOM*scale); ctx.lineTo(dimX+4, ROOM*scale);
+  ctx.stroke();
+  ctx.save();
+  ctx.translate(dimX-10, ROOM*scale/2);
+  ctx.rotate(-Math.PI/2);
+  ctx.textAlign = 'center';
+  ctx.fillText(fmt(roomM,1)+' m', 0, 0);
+  ctx.restore();
+
+  ctx.restore();
+
+  // ---- stats ----
+  document.getElementById('tileSizeTxt').textContent = fmt(tileW,0)+' × '+fmt(tileH,0)+' cm';
+  document.getElementById('natTxt').textContent = fmt(natMM,1)+' mm';
+
+  document.getElementById('wholeCount').textContent = wholeCount+' keping';
+  document.getElementById('cutCount').textContent = cutCount+' keping';
+  document.getElementById('totalCount').textContent = (wholeCount+cutCount)+' keping';
+
+  const roomAreaM2 = roomM*roomM;
+  const tileAreaM2 = (tileW*tileH)/10000;
+  const rawNeed = roomAreaM2/tileAreaM2;
+  const buyPieces = Math.ceil(rawNeed*1.10);
+
+  document.getElementById('tileArea').textContent = fmt(tileAreaM2,4)+' m²';
+  document.getElementById('roomArea').textContent = fmt(roomAreaM2,1)+' m²';
+  document.getElementById('buyEstimate').textContent = '≈ '+buyPieces+' keping ('+fmt(roomAreaM2*1.10,2)+' m²)';
+}
+
+patternBtn.addEventListener('click', ()=>{
+  patternMode = patternMode === 'grid' ? 'brick' : 'grid';
+  patternBtn.textContent = '⟲ Pola: ' + (patternMode==='grid' ? 'Grid Lurus' : 'Bata (Offset 50%)');
+  computeAndDraw();
+});
+
+rerollBtn.addEventListener('click', ()=>{
+  colorSeed = Math.random()*1000;
+  computeAndDraw();
+});
+
+[tileWInput, tileHInput, natWidthInput, roomSizeInput, jitterInput].forEach(el=>{
+  el.addEventListener('input', computeAndDraw);
+});
+
+window.addEventListener('resize', computeAndDraw);
+window.addEventListener('load', computeAndDraw);
+computeAndDraw();
+</script>
+
+</body>
+</html>
