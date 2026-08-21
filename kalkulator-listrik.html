@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kalkulator Listrik — kWh & Biaya</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0a1930;
+    --panel:#0f2444;
+    --panel-2:#122a4f;
+    --line-strong:#6fd6e8;
+    --line-mute:#22406b;
+    --amber:#f2a65a;
+    --text:#eaf2f8;
+    --text-mute:#8098b8;
+    --mono:'IBM Plex Mono', monospace;
+    --sans:'IBM Plex Sans', sans-serif;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:var(--sans);}
+  .wrap{max-width:1180px;margin:0 auto;padding:22px 16px 60px;}
+
+  header{border-bottom:1px solid var(--line-mute);padding-bottom:16px;margin-bottom:18px;}
+  .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.14em;color:var(--line-strong);text-transform:uppercase;}
+  h1{font-weight:700;font-size:clamp(20px,4vw,28px);margin:6px 0 4px;letter-spacing:-0.01em;}
+  .subtitle{font-family:var(--mono);font-size:12.5px;color:var(--text-mute);}
+
+  .main{display:grid;grid-template-columns:1fr;gap:16px;}
+  @media(min-width:900px){
+    .main{grid-template-columns:minmax(0,1fr) 320px;align-items:start;}
+  }
+
+  .card{background:var(--panel);border:1px solid var(--line-mute);border-radius:10px;padding:16px;}
+  .card h2{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--line-strong);margin:0 0 14px;}
+
+  table{width:100%;border-collapse:collapse;font-size:13px;}
+  thead th{
+    font-family:var(--mono);font-size:10px;letter-spacing:.06em;text-transform:uppercase;
+    color:var(--text-mute);text-align:left;padding:0 6px 8px;font-weight:500;
+  }
+  tbody td{padding:4px 6px;border-top:1px dashed var(--line-mute);vertical-align:middle;}
+  tbody tr:first-child td{border-top:none;}
+  td input[type="text"]{width:100%;min-width:90px;}
+  td input[type="number"]{width:64px;}
+  input{
+    font-family:var(--mono);font-size:12.5px;background:var(--panel-2);color:var(--text);
+    border:1px solid var(--line-mute);border-radius:5px;padding:5px 7px;
+  }
+  .kwh-cell{font-family:var(--mono);font-size:12.5px;color:var(--line-strong);white-space:nowrap;}
+  .del-btn{
+    background:none;border:1px solid var(--line-mute);color:var(--text-mute);
+    border-radius:5px;padding:4px 8px;cursor:pointer;font-size:12px;
+  }
+  .del-btn:hover{border-color:var(--amber);color:var(--amber);}
+
+  .table-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;}
+  button.action{
+    font-family:var(--mono);font-size:12px;background:var(--panel-2);color:var(--line-strong);
+    border:1px solid var(--line-strong);border-radius:6px;padding:7px 12px;cursor:pointer;
+  }
+  button.action:hover{background:#173a5f;}
+  select.preset{
+    font-family:var(--mono);font-size:12px;background:var(--panel-2);color:var(--text);
+    border:1px solid var(--line-mute);border-radius:6px;padding:7px 8px;
+  }
+
+  canvas#chart{display:block;width:100%;height:auto;margin-top:16px;}
+
+  aside{background:var(--panel);border:1px solid var(--line-mute);border-radius:10px;padding:16px;}
+  aside h2{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--line-strong);margin:0 0 12px;}
+
+  .field-block{margin-bottom:14px;}
+  .field-block label{font-family:var(--mono);font-size:10.5px;color:var(--text-mute);text-transform:uppercase;letter-spacing:.06em;display:block;margin-bottom:5px;}
+  .field-block select, .field-block input{width:100%;}
+
+  .checkline{display:flex;align-items:center;gap:8px;margin-bottom:10px;}
+  .checkline input[type=checkbox]{width:auto;}
+  .checkline label{font-size:12.5px;color:var(--text-mute);}
+
+  .stat-row{display:flex;justify-content:space-between;align-items:baseline;padding:6px 0;border-bottom:1px dashed var(--line-mute);}
+  .stat-row .k{font-size:12.5px;color:var(--text-mute);}
+  .stat-row .v{font-family:var(--mono);font-size:13.5px;color:var(--text);font-weight:500;}
+  .stat-row.total .v{color:var(--amber);font-size:17px;font-weight:600;}
+  .stat-row.total .k{color:var(--text);font-weight:500;}
+
+  .note{font-size:11.5px;line-height:1.55;color:var(--text-mute);margin-top:10px;}
+  .note b{color:var(--text);}
+
+  footer.tips{margin-top:16px;background:var(--panel);border:1px solid var(--line-mute);border-radius:10px;padding:16px 18px;}
+  footer.tips h2{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--line-strong);margin:0 0 10px;}
+  footer.tips ol{margin:0;padding-left:18px;color:var(--text-mute);font-size:13px;line-height:1.7;}
+  footer.tips li b{color:var(--text);}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="eyebrow">Kalkulator Energi Rumah Tangga</div>
+    <h1>Kalkulator Listrik — kWh &amp; Biaya (Rupiah)</h1>
+    <div class="subtitle">Tarif PLN Q3 2026 (Jul–Sep) · sesuaikan golongan &amp; daftar alat sesuai rumahmu</div>
+  </header>
+
+  <div class="main">
+    <div class="card">
+      <h2>Daftar Perangkat</h2>
+      <table>
+        <thead>
+          <tr>
+            <th style="width:32%">Nama Alat</th>
+            <th>Watt</th>
+            <th>Jml</th>
+            <th>Jam/hari</th>
+            <th>kWh/hari</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="deviceBody"></tbody>
+      </table>
+
+      <div class="table-actions">
+        <button class="action" id="addBtn">+ Tambah Alat</button>
+        <select class="preset" id="presetSelect">
+          <option value="">＋ Tambah dari daftar umum…</option>
+        </select>
+        <button class="action" id="clearBtn">🗑 Hapus Semua</button>
+      </div>
+
+      <canvas id="chart" width="900" height="320"></canvas>
+    </div>
+
+    <aside>
+      <h2>Tarif &amp; Estimasi Biaya</h2>
+
+      <div class="field-block">
+        <label>Golongan Tarif PLN</label>
+        <select id="tariffSelect">
+          <option value="415">R-1 / 450 VA — Subsidi (Rp415)</option>
+          <option value="1352">R-1 / 900 VA — Subsidi (Rp1.352)</option>
+          <option value="1444.70">R-1M / 900 VA — Non-Subsidi (Rp1.444,70)</option>
+          <option value="1444.70" selected>R-1 / 1300 VA (Rp1.444,70)</option>
+          <option value="1444.70">R-1 / 2200 VA (Rp1.444,70)</option>
+          <option value="1699.53">R-2 / 3500–5500 VA (Rp1.699,53)</option>
+          <option value="1699.53">R-3 / &gt;6600 VA (Rp1.699,53)</option>
+          <option value="custom">Custom (isi manual)</option>
+        </select>
+      </div>
+
+      <div class="field-block" id="customTariffWrap" style="display:none;">
+        <label>Tarif Custom (Rp/kWh)</label>
+        <input type="number" id="customTariff" value="1444.70" step="0.01">
+      </div>
+
+      <div class="checkline">
+        <input type="checkbox" id="ppjCheck">
+        <label for="ppjCheck">Sertakan PPJ (Pajak Penerangan Jalan)</label>
+      </div>
+      <div class="field-block" id="ppjWrap" style="display:none;">
+        <label>PPJ (%) — bervariasi per daerah, umumnya 3–10%</label>
+        <input type="number" id="ppjPercent" value="5" step="0.5" min="0" max="15">
+      </div>
+
+      <div class="field-block">
+        <label>Biaya Beban Tetap (opsional, pascabayar)</label>
+        <input type="number" id="bebanInput" value="0" step="1000">
+      </div>
+
+      <div class="stat-row"><span class="k">Total daya terpasang</span><span class="v" id="statWatt">–</span></div>
+      <div class="stat-row"><span class="k">Konsumsi per hari</span><span class="v" id="statKwhDay">–</span></div>
+      <div class="stat-row"><span class="k">Konsumsi per bulan (×30)</span><span class="v" id="statKwhMonth">–</span></div>
+      <div class="stat-row"><span class="k">Biaya energi</span><span class="v" id="statBiayaEnergi">–</span></div>
+      <div class="stat-row"><span class="k">PPJ</span><span class="v" id="statPPJ">–</span></div>
+      <div class="stat-row"><span class="k">Biaya beban</span><span class="v" id="statBeban">–</span></div>
+      <div class="stat-row total"><span class="k">Estimasi Tagihan / Bulan</span><span class="v" id="statTotal">–</span></div>
+
+      <div class="note">Estimasi ini berdasarkan pemakaian rata-rata yang kamu masukkan — tagihan aktual bisa beda karena PPJ tiap daerah berbeda, pembulatan PLN, dan fluktuasi pemakaian harian. Untuk pelanggan <b>token/prabayar</b>, biaya beban biasanya Rp0.</div>
+    </aside>
+  </div>
+
+  <footer class="tips">
+    <h2>Tips Hemat Listrik</h2>
+    <ol>
+      <li><b>Cabut charger &amp; alat standby</b> yang tidak dipakai — bisa menghemat 5–10% tagihan bulanan.</li>
+      <li><b>AC di suhu 25°C</b> — tiap penurunan 1°C di bawah itu menaikkan konsumsi hingga ~6%.</li>
+      <li><b>Ganti ke lampu LED</b> — sekitar 5× lebih hemat dibanding lampu pijar untuk terang yang sama.</li>
+      <li><b>Alat paling boros</b> pada daftar di atas ditandai bar oranye pada grafik — prioritaskan alat itu untuk dihemat pemakaiannya.</li>
+      <li>Tarif PLN dievaluasi tiap triwulan (Jan/Apr/Jul/Okt) — cek ulang di PLN Mobile atau <a href="https://web.pln.co.id" style="color:var(--line-strong)">web.pln.co.id</a> kalau sudah lewat periode ini.</li>
+    </ol>
+  </footer>
+
+</div>
+
+<script>
+const PRESETS = [
+  ["Lampu LED", 10], ["Lampu Pijar", 60],
+  ["Kulkas 1 Pintu", 100], ["Kulkas 2 Pintu", 150],
+  ["TV LED 32\"", 60], ["TV LED 50\"", 120],
+  ["AC 1/2 PK", 400], ["AC 1 PK", 700], ["AC 1.5 PK", 1000], ["AC 2 PK", 1300],
+  ["Mesin Cuci", 300], ["Rice Cooker", 400], ["Dispenser", 350],
+  ["Setrika", 300], ["Kipas Angin", 50], ["Charger HP", 10],
+  ["Laptop", 60], ["Router WiFi", 10], ["Pompa Air", 250], ["Water Heater", 1200],
+];
+
+let devices = [
+  {name:"Lampu LED", watt:10, qty:4, hours:6},
+  {name:"Kulkas 1 Pintu", watt:100, qty:1, hours:24},
+  {name:"TV LED 32\"", watt:60, qty:1, hours:5},
+  {name:"AC 1 PK", watt:700, qty:1, hours:8},
+  {name:"Rice Cooker", watt:400, qty:1, hours:2},
+];
+
+const deviceBody = document.getElementById('deviceBody');
+const addBtn = document.getElementById('addBtn');
+const clearBtn = document.getElementById('clearBtn');
+const presetSelect = document.getElementById('presetSelect');
+const tariffSelect = document.getElementById('tariffSelect');
+const customTariffWrap = document.getElementById('customTariffWrap');
+const customTariff = document.getElementById('customTariff');
+const ppjCheck = document.getElementById('ppjCheck');
+const ppjWrap = document.getElementById('ppjWrap');
+const ppjPercent = document.getElementById('ppjPercent');
+const bebanInput = document.getElementById('bebanInput');
+const canvas = document.getElementById('chart');
+const ctx = canvas.getContext('2d');
+
+PRESETS.forEach(p=>{
+  const opt = document.createElement('option');
+  opt.value = p[0]+'|'+p[1];
+  opt.textContent = p[0]+' ('+p[1]+'W)';
+  presetSelect.appendChild(opt);
+});
+
+function fmtRp(n){
+  return 'Rp' + Math.round(n).toLocaleString('id-ID');
+}
+function fmtNum(n, d=2){
+  return n.toLocaleString('id-ID', {minimumFractionDigits:d, maximumFractionDigits:d});
+}
+
+function renderTable(){
+  deviceBody.innerHTML = '';
+  devices.forEach((d, i)=>{
+    const kwhDay = (d.watt * d.qty * d.hours) / 1000;
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td><input type="text" data-i="${i}" data-f="name" value="${d.name}"></td>
+      <td><input type="number" data-i="${i}" data-f="watt" value="${d.watt}" min="0"></td>
+      <td><input type="number" data-i="${i}" data-f="qty" value="${d.qty}" min="0"></td>
+      <td><input type="number" data-i="${i}" data-f="hours" value="${d.hours}" min="0" max="24" step="0.5"></td>
+      <td class="kwh-cell">${fmtNum(kwhDay,2)}</td>
+      <td><button class="del-btn" data-del="${i}">✕</button></td>
+    `;
+    deviceBody.appendChild(tr);
+  });
+
+  deviceBody.querySelectorAll('input').forEach(inp=>{
+    inp.addEventListener('input', e=>{
+      const i = +e.target.dataset.i;
+      const f = e.target.dataset.f;
+      devices[i][f] = (f === 'name') ? e.target.value : parseFloat(e.target.value) || 0;
+      computeAndRender(false);
+    });
+  });
+  deviceBody.querySelectorAll('.del-btn').forEach(btn=>{
+    btn.addEventListener('click', e=>{
+      devices.splice(+e.target.dataset.del, 1);
+      computeAndRender(true);
+    });
+  });
+}
+
+function drawChart(rows){
+  const dpr = window.devicePixelRatio || 1;
+  const cssW = canvas.clientWidth || 900;
+  const rowH = 30;
+  const cssH = Math.max(120, rows.length * rowH + 20);
+  canvas.style.height = cssH + 'px';
+  canvas.width = cssW * dpr;
+  canvas.height = cssH * dpr;
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.clearRect(0,0,cssW,cssH);
+
+  if(rows.length === 0) return;
+  const maxVal = Math.max(...rows.map(r=>r.kwhMonth), 0.001);
+  const labelW = 120;
+  const barAreaW = cssW - labelW - 70;
+
+  ctx.font = '11px "IBM Plex Mono", monospace';
+  ctx.textBaseline = 'middle';
+
+  rows.forEach((r, i)=>{
+    const y = i*rowH + rowH/2 + 8;
+    ctx.fillStyle = '#8098b8';
+    ctx.textAlign = 'left';
+    const label = r.name.length > 16 ? r.name.slice(0,15)+'…' : r.name;
+    ctx.fillText(label, 0, y);
+
+    const w = (r.kwhMonth / maxVal) * barAreaW;
+    ctx.fillStyle = i === 0 ? '#f2a65a' : '#2a5480';
+    ctx.fillRect(labelW, y-8, Math.max(2,w), 16);
+
+    ctx.fillStyle = i === 0 ? '#f2a65a' : '#6fd6e8';
+    ctx.textAlign = 'left';
+    ctx.fillText(fmtNum(r.kwhMonth,1)+' kWh', labelW + w + 8, y);
+  });
+}
+
+function computeAndRender(rebuildTable){
+  if(rebuildTable) renderTable();
+
+  const rows = devices
+    .map(d => ({name: d.name || '(tanpa nama)', kwhMonth: (d.watt*d.qty*d.hours/1000)*30}))
+    .sort((a,b)=>b.kwhMonth - a.kwhMonth);
+
+  drawChart(rows);
+
+  const totalWatt = devices.reduce((s,d)=>s + d.watt*d.qty, 0);
+  const kwhDay = devices.reduce((s,d)=>s + (d.watt*d.qty*d.hours)/1000, 0);
+  const kwhMonth = kwhDay * 30;
+
+  let tariff;
+  if(tariffSelect.value === 'custom'){
+    customTariffWrap.style.display = 'block';
+    tariff = parseFloat(customTariff.value) || 0;
+  } else {
+    customTariffWrap.style.display = 'none';
+    tariff = parseFloat(tariffSelect.value) || 0;
+  }
+
+  ppjWrap.style.display = ppjCheck.checked ? 'block' : 'none';
+  const biayaEnergi = kwhMonth * tariff;
+  const ppj = ppjCheck.checked ? biayaEnergi * (parseFloat(ppjPercent.value)||0)/100 : 0;
+  const beban = parseFloat(bebanInput.value) || 0;
+  const total = biayaEnergi + ppj + beban;
+
+  document.getElementById('statWatt').textContent = fmtNum(totalWatt,0)+' W';
+  document.getElementById('statKwhDay').textContent = fmtNum(kwhDay,2)+' kWh';
+  document.getElementById('statKwhMonth').textContent = fmtNum(kwhMonth,1)+' kWh';
+  document.getElementById('statBiayaEnergi').textContent = fmtRp(biayaEnergi);
+  document.getElementById('statPPJ').textContent = ppjCheck.checked ? fmtRp(ppj) : '–';
+  document.getElementById('statBeban').textContent = beban>0 ? fmtRp(beban) : '–';
+  document.getElementById('statTotal').textContent = fmtRp(total);
+}
+
+addBtn.addEventListener('click', ()=>{
+  devices.push({name:"Alat baru", watt:100, qty:1, hours:1});
+  computeAndRender(true);
+});
+clearBtn.addEventListener('click', ()=>{
+  devices = [];
+  computeAndRender(true);
+});
+presetSelect.addEventListener('change', ()=>{
+  if(!presetSelect.value) return;
+  const [name, watt] = presetSelect.value.split('|');
+  devices.push({name, watt:parseFloat(watt), qty:1, hours:4});
+  presetSelect.value = '';
+  computeAndRender(true);
+});
+tariffSelect.addEventListener('change', ()=>computeAndRender(false));
+customTariff.addEventListener('input', ()=>computeAndRender(false));
+ppjCheck.addEventListener('change', ()=>computeAndRender(false));
+ppjPercent.addEventListener('input', ()=>computeAndRender(false));
+bebanInput.addEventListener('input', ()=>computeAndRender(false));
+window.addEventListener('resize', ()=>computeAndRender(false));
+
+renderTable();
+computeAndRender(false);
+</script>
+
+</body>
+</html>

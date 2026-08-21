@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kalkulator Downlight — Lumen, Watt &amp; Layout</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0a1930;
+    --panel:#0f2444;
+    --panel-2:#122a4f;
+    --line-strong:#6fd6e8;
+    --line-mute:#22406b;
+    --amber:#f2a65a;
+    --warm:#ffd27a;
+    --text:#eaf2f8;
+    --text-mute:#8098b8;
+    --mono:'IBM Plex Mono', monospace;
+    --sans:'IBM Plex Sans', sans-serif;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:var(--sans);}
+  .wrap{max-width:1180px;margin:0 auto;padding:22px 16px 60px;}
+
+  header{border-bottom:1px solid var(--line-mute);padding-bottom:16px;margin-bottom:18px;}
+  .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.14em;color:var(--line-strong);text-transform:uppercase;}
+  h1{font-weight:700;font-size:clamp(20px,4vw,28px);margin:6px 0 4px;letter-spacing:-0.01em;}
+  .subtitle{font-family:var(--mono);font-size:12.5px;color:var(--text-mute);}
+
+  .main{display:grid;grid-template-columns:1fr;gap:16px;}
+  @media(min-width:900px){
+    .main{grid-template-columns:minmax(0,1fr) 320px;align-items:start;}
+  }
+
+  .card{background:var(--panel);border:1px solid var(--line-mute);border-radius:10px;padding:16px;}
+  .card h2{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--line-strong);margin:0 0 14px;}
+
+  .input-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px 14px;}
+  @media(min-width:520px){ .input-grid{grid-template-columns:repeat(3,1fr);} }
+  .field label{font-family:var(--mono);font-size:10.5px;color:var(--text-mute);text-transform:uppercase;letter-spacing:.06em;display:block;margin-bottom:5px;}
+  .field input, .field select{
+    width:100%;font-family:var(--mono);font-size:13px;background:var(--panel-2);color:var(--text);
+    border:1px solid var(--line-mute);border-radius:6px;padding:7px 8px;
+  }
+  .field .hint{font-size:10.5px;color:var(--text-mute);margin-top:3px;}
+
+  canvas#plan{display:block;width:100%;height:auto;border-radius:6px;background:#050d1c;margin-top:16px;}
+
+  aside{background:var(--panel);border:1px solid var(--line-mute);border-radius:10px;padding:16px;}
+  aside h2{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--line-strong);margin:0 0 12px;}
+  .stat-group{margin-bottom:14px;}
+  .stat-row{display:flex;justify-content:space-between;align-items:baseline;padding:5px 0;border-bottom:1px dashed var(--line-mute);}
+  .stat-row .k{font-size:12px;color:var(--text-mute);}
+  .stat-row .v{font-family:var(--mono);font-size:13px;color:var(--text);font-weight:500;}
+  .stat-row.total .v{color:var(--amber);font-size:16px;font-weight:600;}
+  .stat-row.total .k{color:var(--text);font-weight:500;}
+  .warn{background:#3a2c1c;border:1px solid var(--amber);border-radius:6px;padding:8px 10px;font-size:11.5px;color:var(--warm);margin-top:10px;line-height:1.5;}
+  .ok{background:#123a2c;border:1px solid #4fd88a;border-radius:6px;padding:8px 10px;font-size:11.5px;color:#8fe6b6;margin-top:10px;line-height:1.5;}
+
+  footer.tips{margin-top:16px;background:var(--panel);border:1px solid var(--line-mute);border-radius:10px;padding:16px 18px;}
+  footer.tips h2{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--line-strong);margin:0 0 10px;}
+  footer.tips ol{margin:0;padding-left:18px;color:var(--text-mute);font-size:13px;line-height:1.7;}
+  footer.tips li b{color:var(--text);}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="eyebrow">Panduan Pemasangan Recessed / Downlight</div>
+    <h1>Kalkulator Downlight — Lumen, Watt &amp; Layout</h1>
+    <div class="subtitle">Hitung jumlah titik lampu, jarak antar lampu, dan estimasi listrik berdasarkan kaidah pencahayaan standar</div>
+  </header>
+
+  <div class="main">
+    <div class="card">
+      <h2>Data Ruangan &amp; Lampu</h2>
+      <div class="input-grid">
+        <div class="field">
+          <label>Panjang ruangan (m)</label>
+          <input type="number" id="roomL" value="4" min="1" max="20" step="0.1">
+        </div>
+        <div class="field">
+          <label>Lebar ruangan (m)</label>
+          <input type="number" id="roomW" value="4" min="1" max="20" step="0.1">
+        </div>
+        <div class="field">
+          <label>Tinggi plafon (m)</label>
+          <input type="number" id="ceilH" value="2.8" min="2" max="6" step="0.1">
+        </div>
+        <div class="field">
+          <label>Jenis ruangan</label>
+          <select id="roomType">
+            <option value="150">Ruang Tamu / Keluarga (150 lux)</option>
+            <option value="120">Kamar Tidur (120 lux)</option>
+            <option value="250">Dapur (250 lux)</option>
+            <option value="200" selected>Ruang Makan (200 lux)</option>
+            <option value="200">Kamar Mandi (200 lux)</option>
+            <option value="350">Ruang Kerja / Kantor (350 lux)</option>
+            <option value="100">Lorong / Koridor (100 lux)</option>
+            <option value="100">Garasi / Gudang (100 lux)</option>
+            <option value="custom">Custom…</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Target lux</label>
+          <input type="number" id="targetLux" value="200" min="30" max="1000" step="10">
+        </div>
+        <div class="field">
+          <label>Watt per downlight</label>
+          <select id="wattSelect">
+            <option value="5">5 W</option>
+            <option value="7">7 W</option>
+            <option value="9" selected>9 W</option>
+            <option value="12">12 W</option>
+            <option value="15">15 W</option>
+            <option value="18">18 W</option>
+            <option value="24">24 W</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Efikasi lampu (lm/W)</label>
+          <input type="number" id="efficacy" value="90" min="40" max="150" step="1">
+          <div class="hint">Sesuaikan dengan spek lumen produk kalau ada (lumen ÷ watt)</div>
+        </div>
+        <div class="field">
+          <label>Faktor kerugian (%)</label>
+          <input type="number" id="lossFactor" value="80" min="50" max="100" step="1">
+          <div class="hint">Kotor, susut fixture, pantulan dinding — makin gelap ruangan, makin kecil</div>
+        </div>
+        <div class="field">
+          <label>Rasio jarak maks (×tinggi plafon)</label>
+          <input type="number" id="shRatio" value="1.5" min="0.8" max="2" step="0.1">
+          <div class="hint">Standar praktik: 1,0–1,5×</div>
+        </div>
+      </div>
+
+      <canvas id="plan" width="900" height="900"></canvas>
+    </div>
+
+    <aside>
+      <h2>Hasil Perhitungan</h2>
+      <div class="stat-group">
+        <div class="stat-row"><span class="k">Luas ruangan</span><span class="v" id="statArea">–</span></div>
+        <div class="stat-row"><span class="k">Lumen per lampu</span><span class="v" id="statLumenLamp">–</span></div>
+        <div class="stat-row"><span class="k">Total lumen dibutuhkan</span><span class="v" id="statLumenNeed">–</span></div>
+      </div>
+      <div class="stat-group">
+        <div class="stat-row total"><span class="k">Jumlah titik lampu</span><span class="v" id="statCount">–</span></div>
+        <div class="stat-row"><span class="k">Susunan grid</span><span class="v" id="statGrid">–</span></div>
+        <div class="stat-row"><span class="k">Jarak antar lampu (P × L)</span><span class="v" id="statSpacing">–</span></div>
+        <div class="stat-row"><span class="k">Jarak lampu ke dinding</span><span class="v" id="statEdge">–</span></div>
+      </div>
+      <div class="stat-group">
+        <div class="stat-row"><span class="k">Total daya terpasang</span><span class="v" id="statTotalWatt">–</span></div>
+        <div class="stat-row"><span class="k">Rata-rata lux tercapai</span><span class="v" id="statAchievedLux">–</span></div>
+      </div>
+      <div id="spacingFlag"></div>
+
+      <h2 style="margin-top:18px;">Estimasi Listrik</h2>
+      <div class="field" style="margin-bottom:10px;">
+        <label>Jam nyala / hari</label>
+        <input type="number" id="hoursDay" value="6" min="0" max="24" step="0.5">
+      </div>
+      <div class="field" style="margin-bottom:10px;">
+        <label>Tarif (Rp/kWh)</label>
+        <input type="number" id="tariffRate" value="1444.70" step="0.01">
+      </div>
+      <div class="stat-row"><span class="k">Konsumsi / bulan</span><span class="v" id="statKwhMonth">–</span></div>
+      <div class="stat-row total"><span class="k">Estimasi biaya / bulan</span><span class="v" id="statBiaya">–</span></div>
+    </aside>
+  </div>
+
+  <footer class="tips">
+    <h2>Best Practice Pemasangan Downlight</h2>
+    <ol>
+      <li><b>Aturan jarak (Spacing-to-Height Ratio):</b> jarak antar titik lampu idealnya <b>1,0–1,5× tinggi plafon</b>. Terlalu renggang menyisakan area gelap antar lampu; terlalu rapat jadi boros &amp; menyilaukan.</li>
+      <li><b>Jarak ke dinding = setengah jarak antar lampu</b> — grid dimulai dari tengah ruangan (bukan dari sudut), supaya sudut ruangan tidak gelap dan pencahayaan simetris.</li>
+      <li><b>Beam angle:</b> 24–36° untuk pencahayaan aksen/task (meja kerja, island dapur), 60°+ untuk pencahayaan umum yang merata ke seluruh ruangan.</li>
+      <li><b>Task lighting terpisah:</b> grid downlight ini untuk pencahayaan umum (ambient) — area kerja spesifik (kompor, meja rias, cermin kamar mandi) tetap butuh lampu tambahan yang lebih terang di titik itu.</li>
+      <li><b>Temperatur warna:</b> 3000K (warm white) untuk kamar/ruang tamu yang santai; 4000K (netral) untuk dapur, kamar mandi, ruang kerja yang butuh fokus.</li>
+      <li><b>CRI (color rendering):</b> minimal 80 untuk rumah umum, 90+ untuk dapur/ruang kerja/walk-in closet agar warna terlihat akurat.</li>
+      <li><b>IC-rated:</b> kalau titik lampu bersentuhan langsung dengan insulasi atap, pastikan fixture berlabel IC-rated (aman terhadap panas berlebih).</li>
+      <li><b>Dimmable:</b> jika ingin dimmer, pastikan driver LED-nya kompatibel dan gunakan dimmer trailing-edge sesuai spesifikasi produk.</li>
+    </ol>
+  </footer>
+
+</div>
+
+<script>
+const roomL = document.getElementById('roomL');
+const roomW = document.getElementById('roomW');
+const ceilH = document.getElementById('ceilH');
+const roomType = document.getElementById('roomType');
+const targetLux = document.getElementById('targetLux');
+const wattSelect = document.getElementById('wattSelect');
+const efficacy = document.getElementById('efficacy');
+const lossFactor = document.getElementById('lossFactor');
+const shRatio = document.getElementById('shRatio');
+const hoursDay = document.getElementById('hoursDay');
+const tariffRate = document.getElementById('tariffRate');
+
+const canvas = document.getElementById('plan');
+const ctx = canvas.getContext('2d');
+
+function fmt(n, d=1){ return n.toLocaleString('id-ID', {minimumFractionDigits:d, maximumFractionDigits:d}); }
+function fmtRp(n){ return 'Rp' + Math.round(n).toLocaleString('id-ID'); }
+
+roomType.addEventListener('change', ()=>{
+  if(roomType.value !== 'custom'){
+    targetLux.value = roomType.value;
+  }
+  compute();
+});
+
+function bestGrid(count, L, W){
+  let best = null;
+  const maxCols = Math.max(count, 1) + 8;
+  for(let cols=1; cols<=maxCols; cols++){
+    const rows = Math.ceil(count/cols);
+    const total = cols*rows;
+    const spacingX = L/cols;
+    const spacingY = W/rows;
+    const diff = Math.abs(spacingX-spacingY);
+    const overshoot = total-count;
+    const score = diff*2 + overshoot*0.35;
+    if(!best || score < best.score){
+      best = {cols, rows, total, spacingX, spacingY, score};
+    }
+  }
+  return best;
+}
+
+function compute(){
+  const L = parseFloat(roomL.value) || 1;
+  const W = parseFloat(roomW.value) || 1;
+  const H = parseFloat(ceilH.value) || 2.8;
+  const lux = parseFloat(targetLux.value) || 150;
+  const watt = parseFloat(wattSelect.value) || 9;
+  const eff = parseFloat(efficacy.value) || 90;
+  const loss = (parseFloat(lossFactor.value) || 80) / 100;
+  const ratio = parseFloat(shRatio.value) || 1.5;
+
+  const area = L*W;
+  const lumenPerLamp = watt*eff;
+  const lumenNeeded = (area*lux)/loss;
+  let N = Math.max(1, Math.ceil(lumenNeeded/lumenPerLamp));
+
+  let grid = bestGrid(N, L, W);
+  const maxSpacing = H*ratio;
+  let iter = 0;
+  let flagged = false;
+  while((grid.spacingX > maxSpacing || grid.spacingY > maxSpacing) && iter < 80){
+    flagged = true;
+    N++;
+    grid = bestGrid(N, L, W);
+    iter++;
+  }
+
+  const totalWatt = N*watt;
+  const achievedLux = (N*lumenPerLamp*loss)/area;
+
+  document.getElementById('statArea').textContent = fmt(area,1)+' m²';
+  document.getElementById('statLumenLamp').textContent = fmt(lumenPerLamp,0)+' lm';
+  document.getElementById('statLumenNeed').textContent = fmt(lumenNeeded,0)+' lm';
+  document.getElementById('statCount').textContent = N+' titik';
+  document.getElementById('statGrid').textContent = grid.cols+' × '+grid.rows;
+  document.getElementById('statSpacing').textContent = fmt(grid.spacingX,2)+' m × '+fmt(grid.spacingY,2)+' m';
+  document.getElementById('statEdge').textContent = fmt(grid.spacingX/2,2)+' m / '+fmt(grid.spacingY/2,2)+' m';
+  document.getElementById('statTotalWatt').textContent = fmt(totalWatt,0)+' W';
+  document.getElementById('statAchievedLux').textContent = fmt(achievedLux,0)+' lux';
+
+  const flagEl = document.getElementById('spacingFlag');
+  if(flagged){
+    flagEl.innerHTML = `<div class="warn">Jumlah lampu ditambah dari perhitungan lumen murni agar jarak antar titik tetap ≤ ${fmt(maxSpacing,2)} m (aturan ${fmt(ratio,1)}× tinggi plafon) — supaya pencahayaan merata, tidak ada area gelap di antara titik lampu.</div>`;
+  } else {
+    flagEl.innerHTML = `<div class="ok">Jarak antar lampu sudah sesuai kaidah spacing-to-height ratio.</div>`;
+  }
+
+  // listrik
+  const hrs = parseFloat(hoursDay.value) || 0;
+  const tariff = parseFloat(tariffRate.value) || 0;
+  const kwhMonth = (totalWatt*hrs/1000)*30;
+  const biaya = kwhMonth*tariff;
+  document.getElementById('statKwhMonth').textContent = fmt(kwhMonth,1)+' kWh';
+  document.getElementById('statBiaya').textContent = fmtRp(biaya);
+
+  drawPlan(L, W, grid);
+}
+
+function drawPlan(L, W, grid){
+  const dpr = window.devicePixelRatio || 1;
+  const cssSize = canvas.clientWidth || 900;
+  canvas.width = cssSize*dpr;
+  canvas.height = cssSize*dpr;
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+
+  const PAD = 46;
+  const roomMax = Math.max(L,W);
+  const drawArea = cssSize - PAD*2;
+  const scale = drawArea/roomMax;
+  const roomWpx = L*scale, roomHpx = W*scale;
+
+  ctx.clearRect(0,0,cssSize,cssSize);
+  ctx.fillStyle = '#050d1c';
+  ctx.fillRect(0,0,cssSize,cssSize);
+
+  ctx.save();
+  ctx.translate(PAD, PAD);
+
+  // room outline
+  ctx.strokeStyle = '#eaf2f8';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(0,0, roomWpx, roomHpx);
+
+  // lamp positions with glow
+  const spacingXpx = (L/grid.cols)*scale;
+  const spacingYpx = (W/grid.rows)*scale;
+  const glowR = Math.min(spacingXpx, spacingYpx) * 0.62;
+
+  for(let r=0;r<grid.rows;r++){
+    for(let c=0;c<grid.cols;c++){
+      const cx = spacingXpx*(c+0.5);
+      const cy = spacingYpx*(r+0.5);
+      if(cx > roomWpx || cy > roomHpx) continue;
+
+      const grad = ctx.createRadialGradient(cx,cy,0,cx,cy,glowR);
+      grad.addColorStop(0, 'rgba(255,210,122,0.55)');
+      grad.addColorStop(0.5, 'rgba(255,210,122,0.18)');
+      grad.addColorStop(1, 'rgba(255,210,122,0)');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(cx,cy,glowR,0,Math.PI*2);
+      ctx.fill();
+
+      ctx.fillStyle = '#fff3d6';
+      ctx.strokeStyle = '#f2a65a';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(cx,cy,5,0,Math.PI*2);
+      ctx.fill();
+      ctx.stroke();
+    }
+  }
+
+  // dimension lines
+  ctx.strokeStyle = '#8098b8';
+  ctx.fillStyle = '#8098b8';
+  ctx.font = '11px "IBM Plex Mono", monospace';
+  ctx.lineWidth = 1;
+
+  const dimY = -18;
+  ctx.beginPath();
+  ctx.moveTo(0,dimY); ctx.lineTo(roomWpx,dimY);
+  ctx.moveTo(0,dimY-4); ctx.lineTo(0,dimY+4);
+  ctx.moveTo(roomWpx,dimY-4); ctx.lineTo(roomWpx,dimY+4);
+  ctx.stroke();
+  ctx.textAlign = 'center';
+  ctx.fillText(fmt(L,1)+' m', roomWpx/2, dimY-6);
+
+  const dimX = -18;
+  ctx.beginPath();
+  ctx.moveTo(dimX,0); ctx.lineTo(dimX,roomHpx);
+  ctx.moveTo(dimX-4,0); ctx.lineTo(dimX+4,0);
+  ctx.moveTo(dimX-4,roomHpx); ctx.lineTo(dimX+4,roomHpx);
+  ctx.stroke();
+  ctx.save();
+  ctx.translate(dimX-10, roomHpx/2);
+  ctx.rotate(-Math.PI/2);
+  ctx.textAlign = 'center';
+  ctx.fillText(fmt(W,1)+' m', 0, 0);
+  ctx.restore();
+
+  ctx.restore();
+}
+
+[roomL, roomW, ceilH, targetLux, wattSelect, efficacy, lossFactor, shRatio, hoursDay, tariffRate].forEach(el=>{
+  el.addEventListener('input', compute);
+});
+window.addEventListener('resize', compute);
+window.addEventListener('load', compute);
+compute();
+</script>
+
+</body>
+</html>
